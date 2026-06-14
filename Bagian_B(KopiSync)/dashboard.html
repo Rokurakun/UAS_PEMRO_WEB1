@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KopiSync - Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <nav class="top-navbar">
+        <button class="sidebar-toggle-btn" id="sidebarToggle" aria-label="Toggle sidebar">&#9776;</button>
+        <a href="dashboard.html" class="navbar-brand-text">KOPI<span>SYNC</span></a>
+        <span class="navbar-user d-none d-sm-block">Barista: <strong>Dillon</strong></span>
+    </nav>
+    <aside class="sidebar" id="sidebar">
+        <ul class="sidebar-nav">
+            <li><a href="dashboard.html" class="active"><i class="bi bi-speedometer2"></i> Dashboard</a></li>
+            <li><a href="stok.html" class=""><i class="bi bi-box-seam"></i> Stok</a></li>
+            <li><a href="input.html" class=""><i class="bi bi-pencil-square"></i> Input Transaksi</a></li>
+            <li><a href="riwayat.html" class=""><i class="bi bi-clock-history"></i> Riwayat</a></li>
+            <li><a href="index.html" class="nav-logout"><i class="bi bi-box-arrow-left"></i> Keluar</a></li>
+        </ul>
+    </aside>
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <div class="main-wrapper">
+        <div class="page-header">
+            <h4>Ringkasan Harian</h4>
+            <div id="jamSekarang" style="font-size:.85rem;color:#888;"></div>
+        </div>
+
+        <section class="mb-4">
+            <h6 class="fw-semibold mb-3">&#9888;&#65039; Status Stok</h6>
+            <div class="row g-3" id="alertGrid">
+                <div class="col-12 text-muted" style="font-size:.9rem;">Memuat data...</div>
+            </div>
+        </section>
+
+        <div class="row g-4">
+            <div class="col-12 col-lg-6">
+                <div class="ks-card h-100">
+                    <div class="ks-card-header">Statistik Hari Ini</div>
+                    <div class="ks-card-body">
+                        <div class="row g-3">
+                            <div class="col-6 text-center">
+                                <div class="stat-label">Barang Masuk</div>
+                                <div class="stat-value" id="statMasuk">0</div>
+                                <div class="text-muted" style="font-size:.82rem;">Transaksi</div>
+                            </div>
+                            <div class="col-6 text-center">
+                                <div class="stat-label">Barang Keluar</div>
+                                <div class="stat-value" id="statKeluar">0</div>
+                                <div class="text-muted" style="font-size:.82rem;">Transaksi</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 col-lg-6">
+                <div class="ks-card h-100">
+                    <div class="ks-card-header">Aksi Cepat</div>
+                    <div class="ks-card-body d-flex flex-column gap-3">
+                        <a href="input.html?tipe=masuk" class="btn btn-wood btn-lg w-100">
+                            <i class="bi bi-plus-circle me-2"></i>Catat Barang Masuk
+                        </a>
+                        <a href="input.html?tipe=keluar" class="btn btn-wood-outline btn-lg w-100">
+                            <i class="bi bi-dash-circle me-2"></i>Catat Barang Keluar
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="app-footer">
+        &copy; 2026 KopiSync &nbsp;|&nbsp; <strong>Dillon Riffa Harits</strong> &nbsp;(NIM: 2510817210009)
+    </footer>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="storage.js"></script>
+    <script>
+        // Jam
+        function updateJam() {
+            document.getElementById('jamSekarang').textContent =
+                new Date().toLocaleString('id-ID', {dateStyle:'full', timeStyle:'short'});
+        }
+        updateJam(); setInterval(updateJam, 1000);
+
+        (function() {
+            const today = new Date().toLocaleDateString('id-ID');
+            const list  = getTransaksi();
+            let masuk = 0, keluar = 0;
+            list.forEach(t => {
+                const tgl = new Date(t.waktu).toLocaleDateString('id-ID');
+                if (tgl === today) {
+                    if (t.tipe === 'Barang Masuk')  masuk++;
+                    if (t.tipe === 'Barang Keluar') keluar++;
+                }
+            });
+            document.getElementById('statMasuk').textContent  = masuk;
+            document.getElementById('statKeluar').textContent = keluar;
+        })();
+
+        (function() {
+            const stok  = hitungStok();
+            const grid  = document.getElementById('alertGrid');
+            let html    = '';
+            let adaAlert = false;
+            Object.entries(stok).forEach(([bahan, jumlah]) => {
+                const cfg = BAHAN_CONFIG[bahan];
+                const st  = statusStok(bahan, jumlah);
+                if (st === 'kritis') {
+                    html += `<div class="col-12 col-sm-6 col-lg-6"><div class="alert-critical"><p>${bahan}</p><span>Sisa ${jumlah} ${cfg.satuan} &mdash; Segera Restock!</span></div></div>`;
+                    adaAlert = true;
+                } else if (st === 'warning') {
+                    html += `<div class="col-12 col-sm-6 col-lg-6"><div class="alert-warning"><p>${bahan}</p><span>Sisa ${jumlah} ${cfg.satuan} &mdash; Stok Menurun</span></div></div>`;
+                    adaAlert = true;
+                }
+            });
+            if (!adaAlert) {
+                html = '<div class="col-12"><div class="alert-aman"><i class="bi bi-check-circle me-2"></i>Semua stok dalam kondisi aman.</div></div>';
+            }
+            grid.innerHTML = html;
+        })();
+    </script>
+</body>
+</html>

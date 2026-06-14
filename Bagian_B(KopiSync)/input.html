@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KopiSync - Input Transaksi</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <script src="jquery.js"></script>
+</head>
+<body>
+    <nav class="top-navbar">
+        <button class="sidebar-toggle-btn" id="sidebarToggle" aria-label="Toggle sidebar">&#9776;</button>
+        <a href="dashboard.html" class="navbar-brand-text">KOPI<span>SYNC</span></a>
+        <span class="navbar-user d-none d-sm-block">Barista: <strong>Dillon</strong></span>
+    </nav>
+    <aside class="sidebar" id="sidebar">
+        <ul class="sidebar-nav">
+            <li><a href="dashboard.html" class=""><i class="bi bi-speedometer2"></i> Dashboard</a></li>
+            <li><a href="stok.html" class=""><i class="bi bi-box-seam"></i> Stok</a></li>
+            <li><a href="input.html" class="active"><i class="bi bi-pencil-square"></i> Input Transaksi</a></li>
+            <li><a href="riwayat.html" class=""><i class="bi bi-clock-history"></i> Riwayat</a></li>
+            <li><a href="index.html" class="nav-logout"><i class="bi bi-box-arrow-left"></i> Keluar</a></li>
+        </ul>
+    </aside>
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <div class="main-wrapper">
+        <div class="page-header">
+            <h4>Input Transaksi</h4>
+        </div>
+
+        <div class="row justify-content-center">
+            <div class="col-12 col-md-10 col-lg-7">
+                <div class="ks-card">
+                    <div class="ks-card-header">Form Input Stok</div>
+                    <div class="ks-card-body">
+
+                        <div id="notifKotak" class="alert alert-success d-none mb-3 fw-bold text-center" role="alert"></div>
+
+                        <form id="formKopi">
+                            <div class="mb-3">
+                                <label for="inputBahan" class="form-label">Bahan</label>
+                                <select class="form-select" id="inputBahan" required>
+                                    <option value="">Pilih Bahan...</option>
+                                    <option value="Biji Kopi Arabika">Biji Kopi Arabika</option>
+                                    <option value="Susu Oat">Susu Oat</option>
+                                    <option value="Gelas Es (Large)">Gelas Es (Large)</option>
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Tipe Aktivitas</label>
+                                <div class="d-flex gap-4">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" name="tipe" id="tipeMasuk" value="Barang Masuk" checked>
+                                        <label class="form-check-label" for="tipeMasuk">Barang Masuk</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" name="tipe" id="tipeKeluar" value="Barang Keluar">
+                                        <label class="form-check-label" for="tipeKeluar">Barang Keluar</label>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label for="inputQty" class="form-label">Jumlah (Qty)</label>
+                                <input type="number" class="form-control" id="inputQty" min="1" placeholder="Misal: 10" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="inputCatatan" class="form-label">Catatan <span class="text-muted fw-normal">(Opsional)</span></label>
+                                <textarea class="form-control" id="inputCatatan" rows="3" placeholder="Keterangan tambahan..."></textarea>
+                            </div>
+                            <div id="previewData" class="preview-box mb-3 d-none">
+                                <i class="bi bi-eye me-1"></i><strong>Preview:</strong> <span id="previewText"></span>
+                            </div>
+                            <div class="d-grid">
+                                <button type="submit" class="btn btn-wood btn-lg">
+                                    <i class="bi bi-floppy me-2"></i>Simpan Data
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="app-footer">
+        &copy; 2026 KopiSync &nbsp;|&nbsp; <strong>Dillon Riffa Harits</strong> &nbsp;(NIM: 2510817210009)
+    </footer>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="storage.js"></script>
+<script src="sidebar.js"></script>
+    <script>
+        (function() {
+            const p = new URLSearchParams(window.location.search).get('tipe');
+            if (p === 'keluar') document.getElementById('tipeKeluar').checked = true;
+        })();
+
+        $('#inputBahan, #inputQty, input[name="tipe"]').on('change input', function() {
+            const bahan = $('#inputBahan').val(), qty = $('#inputQty').val();
+            const tipe  = $('input[name="tipe"]:checked').val();
+            if (bahan && qty) {
+                $('#previewText').text(tipe + ': ' + qty + ' x ' + bahan);
+                $('#previewData').removeClass('d-none');
+            } else { $('#previewData').addClass('d-none'); }
+        });
+
+        $('#formKopi').submit(function(e) {
+            e.preventDefault();
+            const bahan   = $('#inputBahan').val();
+            const tipe    = $('input[name="tipe"]:checked').val();
+            const qty     = parseFloat($('#inputQty').val());
+            const catatan = $('#inputCatatan').val();
+            if (!bahan || !qty) return;
+
+            if (tipe === 'Barang Masuk') {
+                addTransaksi(bahan, tipe, qty, catatan, 'Dillon');
+                tampilNotif(qty + ' ' + bahan + ' berhasil dicatat sebagai ' + tipe + '.');
+                return;
+            }
+        
+            const stokSekarang = hitungStok()[bahan] || 0;
+            $.ajax({
+                type: 'POST',
+                url: 'proses_stok.php',
+                data: { bahan, tipe, qty_input: qty, stok_sekarang: stokSekarang },
+                dataType: 'json',
+                success: function(res) {
+                    if (res.valid) {
+                        addTransaksi(bahan, tipe, qty, catatan, 'Dillon');
+                        tampilNotif(qty + ' ' + bahan + ' berhasil dicatat sebagai ' + tipe + '.');
+                    } else {
+                        tampilNotif(res.pesan, 'danger');
+                    }
+                }
+            });
+        });
+
+        function tampilNotif(pesan, tipe = 'success') {
+            $('#notifKotak')
+                .removeClass('d-none alert-success alert-danger')
+                .addClass('alert-' + tipe)
+                .hide()
+                .html('<i class="bi bi-' + (tipe === 'success' ? 'check' : 'x') + '-circle me-2"></i>' + pesan)
+                .fadeIn('slow');
+            $('#formKopi')[0].reset();
+            $('#previewData').addClass('d-none');
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,131 @@
+:root {
+    --red: #c63333;
+    --dark: #272121;
+    --gold: #e2b05b;
+    --bg: #1a1414;
+}
+        
+body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    background-color: var(--bg);
+    color: var(--gold);
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.main-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+nav.custom-navbar {
+    background-color: var(--dark);
+    border-bottom: 2px solid var(--red);
+}
+
+nav.custom-navbar .navbar-brand {
+    color: var(--gold);
+    letter-spacing: 1px;
+    font-size: 1.25rem;
+}
+
+.custom-card {
+    background-color: var(--dark);
+    border: 1px solid var(--red);
+    color: #f8f9fa;
+}
+
+.custom-card .card-header {
+    background-color: var(--red);
+    color: #ffffff;
+    border-bottom: 2px solid var(--gold);
+}
+
+.form-control {
+    background-color: #3b2f2f;
+    color: #ffffff;
+    border: 1px solid var(--red);
+    padding: 0.75rem 1rem;
+}
+
+.form-select {
+    background-color: #3b2f2f;
+    color: #ffffff;
+    border: 1px solid var(--red);
+    padding: 0.75rem 1rem;
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23e2b05b' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e");
+}
+
+.form-control:focus, .form-select:focus {
+    background-color: #4a3b3b;
+    color: #ffffff;
+    border-color: var(--gold);
+    box-shadow: 0 0 0 0.25rem rgba(226, 176, 91, 0.25);
+}
+
+.custom-label {
+    color: var(--gold);
+    margin-bottom: 0.5rem;
+}
+
+.btn-custom-primary {
+    background-color: var(--red);
+    border-color: var(--red);
+    color: #ffffff;
+    padding: 0.75rem;
+    letter-spacing: 0.5px;
+    transition: all 0.3s ease;
+}
+
+.btn-custom-primary:hover {
+    background-color: #8f1f1f;
+    border-color: #8f1f1f;
+    color: var(--gold);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(226, 176, 91, 0.2);
+}
+
+.form-control::placeholder {
+    color: #a88a8a;
+    opacity: 0.8;
+}
+
+.app-footer {
+    margin-left: var(--sidebar-w);
+    background: var(--dark);
+    border-top: 1px solid var(--red);
+    text-align: center;
+    padding: 1.5rem;
+    font-size: 0.9rem;
+    color: var(--gold);
+    margin-top: auto;
+}
+
+.custom-modal-content {
+    background-color: var(--dark);
+    border: 2px solid var(--gold);
+    color: #ffffff;
+}
+
+.custom-modal-header {
+    background-color: var(--red);
+    border-bottom: 1px solid var(--gold);
+}
+
+.text-gold {
+    color: var(--gold);
+}
+
+.btn-outline-gold {
+    color: var(--gold);
+    border: 1px solid var(--gold);
+    background: transparent;
+    transition: all 0.3s ease;
+}
+
+.btn-outline-gold:hover {
+    background-color: var(--gold);
+    color: var(--dark);
+}
